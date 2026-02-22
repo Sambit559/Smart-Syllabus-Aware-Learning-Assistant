@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduSolve - Syllabus-Aware AI Doubt Resolver</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        // Fallback for when Lucide fails to load
+        window.lucideReady = false;
+        window.lucideLoadError = false;
+        
+        // Wait for lucide to be ready or handle failure
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                    try {
+                        lucide.createIcons();
+                        window.lucideReady = true;
+                        console.log('Lucide icons loaded successfully');
+                    } catch(e) {
+                        window.lucideLoadError = true;
+                        console.warn('Lucide icons failed to initialize:', e);
+                        applyTextIconsFallback();
+                    }
+                } else {
+                    window.lucideLoadError = true;
+                    console.warn('Lucide library not loaded - using text fallback');
+                    applyTextIconsFallback();
+                }
+            }, 1000); // Wait 1 second for external script to load
+        });
+        
+        // Fallback function to convert icon elements to text
+        function applyTextIconsFallback() {
+            var iconMap = {
+                'graduation-cap': '🎓',
+                'home': '🏠',
+                'layout-dashboard': '📊',
+                'info': 'ℹ️',
+                'users': '👥',
+                'user': '👤',
+                'chevron-down': '▼',
+                'log-in': '🔑',
+                'moon': '🌙',
+                'menu': '☰',
+                'settings-2': '⚙️',
+                'chevron-left': '◀',
+                'book-open': '📖',
+                'file-text': '📄',
+                'upload-cloud': '☁️',
+                'bookmark': '🔖',
+                'sprout': '🌱',
+                'trending-up': '📈',
+                'rocket': '🚀',
+                'eye': '👁️',
+                'image': '🖼️',
+                'server': '🖥️',
+                'brain': '🧠',
+                'sparkles': '✨',
+                'key': '🔑',
+                'save': '💾',
+                'message-square': '💬',
+                'trash-2': '🗑️',
+                'download': '⬇️',
+                'send': '➤',
+                'paperclip': '📎',
+                'git-branch': '🌿',
+                'chevron-right': '▶',
+                'lightbulb': '💡',
+                'target': '🎯',
+                'steps': '📝',
+                'user-check': '✓',
+                'arrow-right': '→',
+                'x': '✕',
+                'mail': '📧',
+                'lock': '🔒',
+                'eye': '👁️',
+                'eye-off': '👁️‍🗨️',
+                'calendar': '📅',
+                'message-circle': '💬',
+                'clock': '🕐',
+                'hourglass': '⏳',
+                'flame': '🔥',
+                'history': '📜',
+                'search': '🔍',
+                'bookmark': '🔖',
+                'bookmark-filled': '📌',
+                'target': '🎯',
+                'zap': '⚡',
+                'plus-circle': '➕',
+                'share-2': '📤',
+                'copy': '📋',
+                'check': '✓',
+                'check-circle': '✅',
+                'alert-circle': '⚠️',
+                'loader-2': '⏳',
+                'credit-card': '💳',
+                'swap': '🔄',
+                'trash-2': '🗑️',
+                'link': '🔗',
+                'help-circle': '❓',
+                'log-out': '🚪',
+                'settings': '⚙️',
+                'arrow-up': '⬆️',
+                'user-plus': '➕',
+                'trending-up': '📈',
+                'minus': '➖'
+            };
+            
+            // Replace all icon elements with text fallbacks
+            document.querySelectorAll('i[data-lucide]').forEach(function(el) {
+                var iconName = el.getAttribute('data-lucide');
+                if (iconMap[iconName]) {
+                    el.textContent = iconMap[iconName];
+                    el.style.fontSize = '1.2em';
+                    el.style.display = 'inline-flex';
+                    el.style.alignItems = 'center';
+                    el.style.justifyContent = 'center';
+                } else {
+                    el.textContent = '•';
+                }
+            });
+            
+            console.log('Applied text icon fallback');
+        }
+        
+        // Make fallback available globally
+        window.applyTextIconsFallback = applyTextIconsFallback;
+    </script>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="auth-dashboard.css">
+</head>
+<body>
+    <!-- Floating Background Orbs -->
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i data-lucide="graduation-cap"></i>
+                </div>
+                <span class="logo-text">EduSolve</span>
+            </div>
+            <nav class="nav" id="mainNav">
+                <a href="#" class="nav-link active" data-page="home">
+                    <i data-lucide="home"></i>
+                    Home
+                </a>
+                <a href="#" class="nav-link" data-page="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    Dashboard
+                </a>
+                <a href="#" class="nav-link" data-page="how-it-works">
+                    <i data-lucide="info"></i>
+                    How It Works
+                </a>
+                <a href="#" class="nav-link" data-page="about">
+                    <i data-lucide="users"></i>
+                    About
+                </a>
+            </nav>
+            <div class="header-actions">
+                <div class="user-menu" id="userMenu">
+                    <button class="user-menu-btn" id="userMenuBtn">
+                        <div class="user-avatar" id="userAvatar">
+                            <i data-lucide="user"></i>
+                        </div>
+                        <span class="user-name" id="userName">Guest</span>
+                        <i data-lucide="chevron-down"></i>
+                    </button>
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="dropdown-header" id="dropdownHeader">
+                            <span id="dropdownUserName">Guest User</span>
+                            <span id="dropdownUserEmail">guest@edusolve.com</span>
+                        </div>
+                        <a href="#" class="dropdown-item" data-action="profile">
+                            <i data-lucide="user"></i>
+                            Profile
+                        </a>
+                        <a href="#" class="dropdown-item" data-action="settings">
+                            <i data-lucide="settings"></i>
+                            Settings
+                        </a>
+                        <a href="#" class="dropdown-item" data-action="bookmarks">
+                            <i data-lucide="bookmark"></i>
+                            Bookmarks
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" class="dropdown-item" data-action="logout" id="logoutBtn">
+                            <i data-lucide="log-out"></i>
+                            Logout
+                        </a>
+                    </div>
+                </div>
+                <button class="auth-btn" id="loginBtn">
+                    <i data-lucide="log-in"></i>
+                    Login
+                </button>
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                    <i data-lucide="moon"></i>
+                </button>
+                <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
+                    <i data-lucide="menu"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Left Sidebar - Context Panel -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3><i data-lucide="settings-2"></i> Context Settings</h3>
+                <button class="sidebar-toggle" id="sidebarToggle">
+                    <i data-lucide="chevron-left"></i>
+                </button>
+            </div>
+            
+            <div class="sidebar-content">
+                <!-- Subject Selector -->
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <i data-lucide="book-open"></i>
+                        Subject
+                    </label>
+                    <select class="setting-select" id="subjectSelect">
+                        <option value="">Select Subject</option>
+                        <option value="math">Mathematics</option>
+                        <option value="physics">Physics</option>
+                        <option value="chemistry">Chemistry</option>
+                        <option value="biology">Biology</option>
+                        <option value="cs">Computer Science</option>
+                        <option value="english">English</option>
+                        <option value="history">History</option>
+                    </select>
+                </div>
+
+                <!-- Syllabus Upload -->
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <i data-lucide="file-text"></i>
+                        Upload Syllabus
+                    </label>
+                    <div class="file-upload" id="fileUpload">
+                        <i data-lucide="upload-cloud"></i>
+                        <span>Drop syllabus or click to upload</span>
+                        <input type="file" id="syllabusFile" accept=".pdf,.txt" hidden>
+                    </div>
+                </div>
+
+                <!-- Current Topic -->
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <i data-lucide="bookmark"></i>
+                        Current Topic
+                    </label>
+                    <div class="topic-tags" id="topicTags">
+                        <span class="topic-hint">Select a subject first</span>
+                    </div>
+                </div>
+
+                <!-- Learner Level -->
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <i data-lucide="user"></i>
+                        Your Level
+                    </label>
+                    <div class="level-selector">
+                        <button class="level-btn" data-level="beginner">
+                            <i data-lucide="sprout"></i>
+                            Beginner
+                        </button>
+                        <button class="level-btn active" data-level="intermediate">
+                            <i data-lucide="trending-up"></i>
+                            Intermediate
+                        </button>
+                        <button class="level-btn" data-level="advanced">
+                            <i data-lucide="rocket"></i>
+                            Advanced
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Learning Style -->
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <i data-lucide="eye"></i>
+                        Learning Style
+                    </label>
+                    <div class="style-selector">
+                        <button class="style-btn" data-style="visual">
+                            <i data-lucide="image"></i>
+                            Visual
+                        </button>
+                        <button class="style-btn active" data-style="textual">
+                            <i data-lucide="file-text"></i>
+                            Textual
+                        </button>
+                        <button class="style-btn" data-style="mixed">
+                            <i data-lucide="layout"></i>
+                            Mixed
+                        </button>
+                    </div>
+                </div>
+
+                <!-- AI Provider Selector -->
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <i data-lucide="server"></i>
+                        AI Provider
+                    </label>
+                    <div class="provider-selector">
+                        <button class="provider-btn active" data-provider="openai">
+                            <i data-lucide="brain"></i>
+                            OpenAI
+                        </button>
+                        <button class="provider-btn" data-provider="anthropic">
+                            <i data-lucide="sparkles"></i>
+                            Claude
+                        </button>
+                    </div>
+                </div>
+
+                <!-- API Key Settings -->
+                <div class="setting-group" id="openaiSettings">
+                    <label class="setting-label">
+                        <i data-lucide="key"></i>
+                        OpenRouter API Key
+                    </label>
+                    <div class="api-key-input">
+                        <input type="password" class="setting-input" id="apiKeyInput" placeholder="sk-or-...">
+                        <button class="api-key-toggle" id="apiKeyToggle" title="Show/Hide">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </div>
+                    <p class="api-hint">Get free API key from openrouter.ai</p>
+                    <button class="save-api-btn" id="saveApiKeyBtn">
+                        <i data-lucide="save"></i>
+                        Save API Key
+                    </button>
+
+                <!-- Claude API Key Settings -->
+                <div class="setting-group hidden" id="anthropicSettings">
+                    <label class="setting-label">
+                        <i data-lucide="key"></i>
+                        Anthropic Claude API Key
+                    </label>
+                    <div class="api-key-input">
+                        <input type="password" class="setting-input" id="claudeApiKeyInput" placeholder="sk-ant-...">
+                        <button class="api-key-toggle" id="claudeApiKeyToggle" title="Show/Hide">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </div>
+                    <p class="api-hint">Get free API key from console.anthropic.com</p>
+                    <button class="save-api-btn" id="saveClaudeApiKeyBtn">
+                        <i data-lucide="save"></i>
+                        Save API Key
+                    </button>
+                </div>
+
+                <button class="set-context-btn" id="setContextBtn">
+                    <i data-lucide="check-circle"></i>
+                    Set Context
+                </button>
+            </div>
+        </aside>
+
+        <!-- Center - Chat Interface -->
+        <section class="chat-section">
+            <div class="chat-header">
+                <div class="chat-info">
+                    <h2><i data-lucide="message-square"></i> Ask Your Doubt</h2>
+                    <p id="contextDisplay">Set your context to get syllabus-aware answers</p>
+                </div>
+                <div class="chat-actions">
+                    <button class="action-btn" id="clearChatBtn" title="Clear Chat">
+                        <i data-lucide="trash-2"></i>
+                    </button>
+                    <button class="action-btn" id="exportChatBtn" title="Export Chat">
+                        <i data-lucide="download"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <!-- Welcome Message -->
+                <div class="message bot-message">
+                    <div class="message-avatar">
+                        <i data-lucide="bot"></i>
+                    </div>
+                    <div class="message-content">
+                        <p>👋 Hello! I'm <strong>EduSolve</strong>, your syllabus-aware AI doubt resolver.</p>
+                        <p>I'll help you understand concepts within your curriculum context, providing step-by-step explanations adapted to your learning level.</p>
+                        <div class="suggestion-box">
+                            <p>Try asking me something like:</p>
+                            <button class="suggestion-btn" data-question="What is the derivative of x^n?">"What is the derivative of x^n?"</button>
+                            <button class="suggestion-btn" data-question="Explain Newton's three laws">"Explain Newton's three laws"</button>
+                            <button class="suggestion-btn" data-question="What is photosynthesis?">"What is photosynthesis?"</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <div class="input-wrapper">
+                    <button class="attach-btn" id="attachBtn" title="Attach image">
+                        <i data-lucide="paperclip"></i>
+                    </button>
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Type your doubt here..." maxlength="500">
+                    <span class="char-count" id="charCount">0/500</span>
+                    <button class="send-btn" id="sendBtn">
+                        <i data-lucide="send"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Panel - Reasoning -->
+        <aside class="reasoning-panel" id="reasoningPanel">
+            <div class="reasoning-header">
+                <h3><i data-lucide="git-branch"></i> Step-by-Step Reasoning</h3>
+                <button class="panel-toggle" id="reasoningToggle">
+                    <i data-lucide="chevron-right"></i>
+                </button>
+            </div>
+            
+            <div class="reasoning-content" id="reasoningContent">
+                <div class="reasoning-empty">
+                    <i data-lucide="lightbulb"></i>
+                    <p>Ask a question to see the step-by-step reasoning here</p>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Welcome Modal -->
+    <div class="modal-overlay" id="welcomeModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-icon">
+                    <i data-lucide="graduation-cap"></i>
+                </div>
+                <h2>Welcome to EduSolve!</h2>
+                <p>Your personal syllabus-aware doubt resolver</p>
+            </div>
+            <div class="modal-body">
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <i data-lucide="target"></i>
+                        <div>
+                            <h4>Syllabus-Aware</h4>
+                            <p>Answers based on your specific curriculum</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <i data-lucide="steps"></i>
+                        <div>
+                            <h4>Step-by-Step Reasoning</h4>
+                            <p>Detailed explanations for better understanding</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <i data-lucide="user-check"></i>
+                        <div>
+                            <h4>Adaptive Learning</h4>
+                            <p>Explanations tailored to your level</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn primary" id="getStartedBtn">
+                    Get Started
+                    <i data-lucide="arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal auth-modal">
+            <button class="modal-close" id="loginCloseBtn">
+                <i data-lucide="x"></i>
+            </button>
+            <div class="modal-header">
+                <div class="modal-icon">
+                    <i data-lucide="log-in"></i>
+                </div>
+                <h2>Welcome Back!</h2>
+                <p>Login to access your personalized learning</p>
+            </div>
+            <div class="modal-body">
+                <form id="loginForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="loginEmail">
+                            <i data-lucide="mail"></i>
+                            Email Address
+                        </label>
+                        <div class="input-field">
+                            <input type="email" id="loginEmail" placeholder="your@email.com" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">
+                            <i data-lucide="lock"></i>
+                            Password
+                        </label>
+                        <div class="input-field password-field">
+                            <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                            <button type="button" class="password-toggle" id="loginPasswordToggle">
+                                <i data-lucide="eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-options">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="rememberMe">
+                            <span class="checkmark"></span>
+                            Remember me
+                        </label>
+                        <a href="#" class="forgot-link">Forgot password?</a>
+                    </div>
+                    <button type="submit" class="auth-submit-btn">
+                        <i data-lucide="log-in"></i>
+                        Login
+                    </button>
+                </form>
+                <div class="auth-divider">
+                    <span>or continue with</span>
+                </div>
+                <div class="social-login">
+                    <button class="social-btn google-btn" id="googleLoginBtn">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                        </svg>
+                        Gmail
+                    </button>
+                    <button class="social-btn twitter-btn" id="twitterLoginBtn">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                        </svg>
+                        X
+                    </button>
+                    <button class="social-btn linkedin-btn" id="linkedinLoginBtn">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                            <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+                        </svg>
+                        LinkedIn
+                    </button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <p>Don't have an account? <a href="#" id="showSignupBtn">Sign up</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div class="modal-overlay" id="signupModal">
+        <div class="modal auth-modal">
+            <button class="modal-close" id="signupCloseBtn">
+                <i data-lucide="x"></i>
+            </button>
+            <div class="modal-header">
+                <div class="modal-icon">
+                    <i data-lucide="user-plus"></i>
+                </div>
+                <h2>Create Account</h2>
+                <p>Start your personalized learning journey</p>
+            </div>
+            <div class="modal-body">
+                <form id="signupForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="signupName">
+                            <i data-lucide="user"></i>
+                            Full Name
+                        </label>
+                        <div class="input-field">
+                            <input type="text" id="signupName" placeholder="John Doe" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupEmail">
+                            <i data-lucide="mail"></i>
+                            Email Address
+                        </label>
+                        <div class="input-field">
+                            <input type="email" id="signupEmail" placeholder="your@email.com" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupPassword">
+                            <i data-lucide="lock"></i>
+                            Password
+                        </label>
+                        <div class="input-field password-field">
+                            <input type="password" id="signupPassword" placeholder="Create a strong password" required minlength="8">
+                            <button type="button" class="password-toggle" id="signupPasswordToggle">
+                                <i data-lucide="eye"></i>
+                            </button>
+                        </div>
+                        <div class="password-strength" id="passwordStrength">
+                            <div class="strength-bar">
+                                <div class="strength-fill" data-strength="0"></div>
+                            </div>
+                            <span class="strength-text">Password strength</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupConfirmPassword">
+                            <i data-lucide="lock"></i>
+                            Confirm Password
+                        </label>
+                        <div class="input-field password-field">
+                            <input type="password" id="signupConfirmPassword" placeholder="Confirm your password" required>
+                            <button type="button" class="password-toggle" id="signupConfirmToggle">
+                                <i data-lucide="eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <label class="checkbox-label terms-checkbox">
+                        <input type="checkbox" id="acceptTerms" required>
+                        <span class="checkmark"></span>
+                        I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+                    </label>
+                    <button type="submit" class="auth-submit-btn">
+                        <i data-lucide="user-plus"></i>
+                        Create Account
+                    </button>
+                </form>
+                <div class="auth-divider">
+                    <span>or continue with</span>
+                </div>
+                <div class="social-login">
+                    <button class="social-btn google-btn" id="googleSignupBtn">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                        </svg>
+                        Gmail
+                    </button>
+                    <button class="social-btn twitter-btn" id="twitterSignupBtn">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                        </svg>
+                        X
+                    </button>
+                    <button class="social-btn linkedin-btn" id="linkedinSignupBtn">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                            <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+                        </svg>
+                        LinkedIn
+                    </button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <p>Already have an account? <a href="#" id="showLoginBtn">Login</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <section class="dashboard-section" id="dashboardSection">
+        <div class="dashboard-header">
+            <div class="dashboard-welcome">
+                <h1>Welcome back, <span id="dashboardUserName">Student</span>!</h1>
+                <p>Track your learning progress and manage your questions</p>
+            </div>
+            <div class="dashboard-date">
+                <i data-lucide="calendar"></i>
+                <span id="currentDate"></span>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <div class="stat-icon questions-icon">
+                    <i data-lucide="message-circle"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="totalQuestions">0</span>
+                    <span class="stat-label">Total Questions</span>
+                </div>
+                <div class="stat-trend up">
+                    <i data-lucide="trending-up"></i>
+                    <span>+12%</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon sessions-icon">
+                    <i data-lucide="clock"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="totalSessions">0</span>
+                    <span class="stat-label">Study Sessions</span>
+                </div>
+                <div class="stat-trend up">
+                    <i data-lucide="trending-up"></i>
+                    <span>+8%</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon time-icon">
+                    <i data-lucide="hourglass"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="totalTime">0h</span>
+                    <span class="stat-label">Total Time</span>
+                </div>
+                <div class="stat-trend">
+                    <i data-lucide="minus"></i>
+                    <span>Same</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon streak-icon">
+                    <i data-lucide="flame"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="currentStreak">0</span>
+                    <span class="stat-label">Day Streak</span>
+                </div>
+                <div class="stat-trend up">
+                    <i data-lucide="trending-up"></i>
+                    <span>New!</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Recent Questions -->
+            <div class="dashboard-card questions-card">
+                <div class="card-header">
+                    <h3><i data-lucide="history"></i> Recent Questions</h3>
+                    <div class="card-actions">
+                        <div class="search-box">
+                            <i data-lucide="search"></i>
+                            <input type="text" placeholder="Search questions..." id="questionSearch">
+                        </div>
+                        <select class="filter-select" id="subjectFilter">
+                            <option value="">All Subjects</option>
+                            <option value="math">Mathematics</option>
+                            <option value="physics">Physics</option>
+                            <option value="chemistry">Chemistry</option>
+                            <option value="biology">Biology</option>
+                            <option value="cs">Computer Science</option>
+                            <option value="english">English</option>
+                            <option value="history">History</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="questions-list" id="questionsList">
+                    <div class="empty-state">
+                        <i data-lucide="message-circle"></i>
+                        <p>No questions yet. Start asking!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bookmarks -->
+            <div class="dashboard-card bookmarks-card">
+                <div class="card-header">
+                    <h3><i data-lucide="bookmark"></i> Bookmarked Questions</h3>
+                    <button class="icon-btn" id="clearBookmarksBtn">
+                        <i data-lucide="trash-2"></i>
+                    </button>
+                </div>
+                <div class="bookmarks-list" id="bookmarksList">
+                    <div class="empty-state">
+                        <i data-lucide="bookmark"></i>
+                        <p>No bookmarks yet. Save important questions!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Learning Progress -->
+            <div class="dashboard-card progress-card">
+                <div class="card-header">
+                    <h3><i data-lucide="target"></i> Learning Progress</h3>
+                </div>
+                <div class="progress-content">
+                    <div class="subject-progress">
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span class="progress-subject">Mathematics</span>
+                                <span class="progress-percent">75%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 75%"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span class="progress-subject">Physics</span>
+                                <span class="progress-percent">60%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 60%"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span class="progress-subject">Chemistry</span>
+                                <span class="progress-percent">45%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 45%"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span class="progress-subject">Biology</span>
+                                <span class="progress-percent">30%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 30%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="dashboard-card actions-card">
+                <div class="card-header">
+                    <h3><i data-lucide="zap"></i> Quick Actions</h3>
+                </div>
+                <div class="quick-actions">
+                    <button class="quick-action-btn" id="newQuestionBtn">
+                        <i data-lucide="plus-circle"></i>
+                        <span>New Question</span>
+                    </button>
+                    <button class="quick-action-btn" id="viewHistoryBtn">
+                        <i data-lucide="history"></i>
+                        <span>View History</span>
+                    </button>
+                    <button class="quick-action-btn" id="exportDataBtn">
+                        <i data-lucide="download"></i>
+                        <span>Export Data</span>
+                    </button>
+                    <button class="quick-action-btn" id="shareProgressBtn">
+                        <i data-lucide="share-2"></i>
+                        <span>Share Progress</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="page-section" id="howItWorksSection">
+        <div class="page-container">
+            <div class="page-header">
+                <h1><i data-lucide="info"></i> How It Works</h1>
+                <p>Learn how EduSolve helps you with your studies</p>
+            </div>
+            
+            <div class="how-it-works-grid">
+                <div class="how-it-works-card">
+                    <div class="card-icon">
+                        <i data-lucide="settings-2"></i>
+                    </div>
+                    <h3>1. Set Your Context</h3>
+                    <p>Select your subject, topic, and learning level. Upload your syllabus for personalized answers tailored to your curriculum.</p>
+                </div>
+                
+                <div class="how-it-works-card">
+                    <div class="card-icon">
+                        <i data-lucide="message-square"></i>
+                    </div>
+                    <h3>2. Ask Your Question</h3>
+                    <p>Type your doubt or question in the chat. The AI understands your curriculum and provides relevant explanations.</p>
+                </div>
+                
+                <div class="how-it-works-card">
+                    <div class="card-icon">
+                        <i data-lucide="git-branch"></i>
+                    </div>
+                    <h3>3. Get Step-by-Step Solutions</h3>
+                    <p>View detailed reasoning with confidence indicators. Each step is explained based on your syllabus.</p>
+                </div>
+                
+                <div class="how-it-works-card">
+                    <div class="card-icon">
+                        <i data-lucide="target"></i>
+                    </div>
+                    <h3>4. Track Your Progress</h3>
+                    <p>Access your dashboard to see question history, bookmarks, and learning progress over time.</p>
+                </div>
+            </div>
+            
+            <div class="features-detail">
+                <h2>Key Features</h2>
+                <div class="features-list">
+                    <div class="feature-detail-item">
+                        <i data-lucide="brain"></i>
+                        <div>
+                            <h4>Syllabus-Aware AI</h4>
+                            <p>Our AI is trained to answer within your curriculum context, ensuring relevance to your studies.</p>
+                        </div>
+                    </div>
+                    <div class="feature-detail-item">
+                        <i data-lucide="user-check"></i>
+                        <div>
+                            <h4>Adaptive Learning</h4>
+                            <p>Explanations adapt to your level - beginner, intermediate, or advanced.</p>
+                        </div>
+                    </div>
+                    <div class="feature-detail-item">
+                        <i data-lucide="bookmark"></i>
+                        <div>
+                            <h4>Bookmark Important Questions</h4>
+                            <p>Save important questions and answers for quick reference later.</p>
+                        </div>
+                    </div>
+                    <div class="feature-detail-item">
+                        <i data-lucide="download"></i>
+                        <div>
+                            <h4>Export & Share</h4>
+                            <p>Export your chat history and learning data for offline study.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="page-section" id="aboutSection">
+        <div class="page-container">
+            <div class="page-header">
+                <h1><i data-lucide="users"></i> About EduSolve</h1>
+                <p>Your personal AI-powered study companion</p>
+            </div>
+            
+            <div class="about-content">
+                <div class="about-hero">
+                    <div class="about-logo">
+                        <i data-lucide="graduation-cap"></i>
+                    </div>
+                    <h2>EduSolve</h2>
+                    <p class="tagline">Syllabus-Aware AI Doubt Resolver</p>
+                </div>
+                
+                <div class="about-description">
+                    <p>EduSolve is an intelligent doubt resolution system designed specifically for students. Unlike generic AI chatbots, EduSolve understands your specific syllabus, prior lessons, and learning context to provide tailored explanations.</p>
+                    
+                    <p>Whether you're struggling with a math problem, physics concept, or chemistry equation, EduSolve breaks down complex topics into easy-to-understand steps, adapted to your learning level.</p>
+                </div>
+                
+                <div class="about-stats">
+                    <div class="about-stat">
+                        <span class="stat-number">7+</span>
+                        <span class="stat-label">Subjects</span>
+                    </div>
+                    <div class="about-stat">
+                        <span class="stat-number">50+</span>
+                        <span class="stat-label">Topics</span>
+                    </div>
+                    <div class="about-stat">
+                        <span class="stat-number">3</span>
+                        <span class="stat-label">Learning Levels</span>
+                    </div>
+                </div>
+                
+                <div class="about-contact">
+                    <h3>Contact Us</h3>
+                    <p>Have questions or feedback? We'd love to hear from you!</p>
+                    <div class="contact-options">
+                        <a href="mailto:support@edusolve.com" class="contact-btn">
+                            <i data-lucide="mail"></i>
+                            support@edusolve.com
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="about-copyright">
+                    <p>&copy; 2024 EduSolve. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mobile Navigation -->
+    <nav class="mobile-nav" id="mobileNav">
+        <button class="mobile-nav-btn active" data-page="home">
+            <i data-lucide="home"></i>
+            <span>Home</span>
+        </button>
+        <button class="mobile-nav-btn" id="mobileContextBtn">
+            <i data-lucide="settings-2"></i>
+            <span>Context</span>
+        </button>
+        <button class="mobile-nav-btn" id="mobileReasoningBtn">
+            <i data-lucide="git-branch"></i>
+            <span>Steps</span>
+        </button>
+    </nav>
+
+    <!-- Back to Top -->
+    <button class="back-to-top" id="backToTop">
+        <i data-lucide="arrow-up"></i>
+    </button>
+
+    <script src="app.js"></script>
+    <script src="auth-dashboard.js"></script>
+</body>
+</html>

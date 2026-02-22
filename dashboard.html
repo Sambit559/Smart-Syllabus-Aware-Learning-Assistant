@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduSolve - Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        window.lucideReady = false;
+        window.lucideLoadError = false;
+        
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                    try {
+                        lucide.createIcons();
+                        window.lucideReady = true;
+                    } catch(e) {
+                        window.lucideLoadError = true;
+                        applyTextIconsFallback();
+                    }
+                } else {
+                    window.lucideLoadError = true;
+                    applyTextIconsFallback();
+                }
+            }, 1000);
+        });
+        
+        function applyTextIconsFallback() {
+            var iconMap = {
+                'graduation-cap': '🎓', 'home': '🏠', 'layout-dashboard': '📊', 'info': 'ℹ️',
+                'users': '👥', 'user': '👤', 'chevron-down': '▼', 'log-in': '🔑', 'moon': '🌙',
+                'menu': '☰', 'settings-2': '⚙️', 'chevron-left': '◀', 'book-open': '📖',
+                'file-text': '📄', 'upload-cloud': '☁️', 'bookmark': '🔖', 'sprout': '🌱',
+                'trending-up': '📈', 'rocket': '🚀', 'eye': '👁️', 'image': '🖼️', 'server': '🖥️',
+                'brain': '🧠', 'sparkles': '✨', 'key': '🔑', 'save': '💾', 'message-square': '💬',
+                'trash-2': '🗑️', 'download': '⬇️', 'send': '➤', 'paperclip': '📎', 'git-branch': '🌿',
+                'chevron-right': '▶', 'lightbulb': '💡', 'target': '🎯', 'steps': '📝', 'user-check': '✓',
+                'arrow-right': '→', 'x': '✕', 'mail': '📧', 'lock': '🔒', 'calendar': '📅',
+                'message-circle': '💬', 'clock': '🕐', 'hourglass': '⏳', 'flame': '🔥', 'history': '📜',
+                'search': '🔍', 'bookmark-filled': '📌', 'zap': '⚡', 'plus-circle': '➕', 'share-2': '📤',
+                'copy': '📋', 'check': '✓', 'check-circle': '✅', 'alert-circle': '⚠️', 'loader-2': '⏳',
+                'credit-card': '💳', 'swap': '🔄', 'link': '🔗', 'help-circle': '❓', 'log-out': '🚪',
+                'settings': '⚙️', 'arrow-up': '⬆️', 'user-plus': '➕', 'minus': '➖', 'shield': '🛡️',
+                'bot': '🤖'
+            };
+            document.querySelectorAll('i[data-lucide]').forEach(function(el) {
+                var iconName = el.getAttribute('data-lucide');
+                if (iconMap[iconName]) {
+                    el.textContent = iconMap[iconName];
+                    el.style.fontSize = '1.2em';
+                    el.style.display = 'inline-flex';
+                    el.style.alignItems = 'center';
+                    el.style.justifyContent = 'center';
+                } else {
+                    el.textContent = '•';
+                }
+            });
+        }
+    </script>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="auth-dashboard.css">
+    <style>
+        /* Dashboard specific styles */
+        .dashboard-layout {
+            display: none;
+        }
+        
+        .dashboard-layout.active {
+            display: grid;
+            grid-template-columns: 320px 1fr 350px;
+            gap: var(--space-lg);
+            padding: var(--space-lg);
+            padding-top: calc(70px + var(--space-lg));
+            min-height: 100vh;
+            max-width: 1600px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-md);
+            background: rgba(255, 107, 107, 0.1);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            border-radius: var(--radius-md);
+            color: var(--primary-accent);
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            margin-top: var(--space-md);
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255, 107, 107, 0.2);
+            border-color: var(--primary-accent);
+        }
+        
+        .logout-btn i {
+            width: 16px;
+            height: 16px;
+        }
+        
+        .welcome-banner {
+            background: var(--gradient-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            margin-bottom: var(--space-lg);
+            color: white;
+        }
+        
+        .welcome-banner h2 {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            margin-bottom: var(--space-sm);
+        }
+        
+        .welcome-banner p {
+            opacity: 0.9;
+        }
+        
+        .user-type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-top: var(--space-sm);
+        }
+        
+        .admin-notice {
+            background: rgba(255, 107, 107, 0.1);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            margin-top: var(--space-md);
+            font-size: 0.9rem;
+            color: var(--primary-accent);
+        }
+        
+        .admin-notice i {
+            width: 16px;
+            height: 16px;
+            margin-right: var(--space-sm);
+        }
+        
+        @media (max-width: 1024px) {
+            .dashboard-layout.active {
+                grid-template-columns: 1fr 350px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-layout.active {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Background Orbs -->
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i data-lucide="graduation-cap"></i>
+                </div>
+                <span class="logo-text">EduSolve</span>
+            </div>
+            <nav class="nav" id="mainNav">
+                <a href="#" class="nav-link active" data-page="home">
+                    <i data-lucide="home"></i>
+                    Home
+                </a>
+                <a href="#" class="nav-link" data-page="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    Dashboard
+                </a>
+                <a href="#" class="nav-link" data-page="how-it-works">
+                    <i data-lucide="info"></i>
+                    How It Works
+                </a>
+                <a href="#" class="nav-link" data-page="about">
+                    <i data-lucide="users"></i>
+                    About
+                </a>
+            </nav>
+            <div class="header-actions">
+                <div class="user-menu" id="userMenu">
+                    <button class="user-menu-btn" id="userMenuBtn">
+                        <div class="user-avatar" id="userAvatar">
+                            <i data-lucide="user"></i>
+                        </div>
+                        <span class="user-name" id="userName">Guest</span>
+                        <i data-lucide="chevron-down"></i>
+                    </button>
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="dropdown-header" id="dropdownHeader">
+                            <span id="dropdownUserName">Guest User</span>
+                            <span id="dropdownUserEmail">guest@edusolve.com</span>
+                        </div>
+                        <a href="#" class="dropdown-item" data-action="profile">
+                            <i data-lucide="user"></i>
+                            Profile
+                        </a>
+                        <a href="#" class="dropdown-item" data-action="settings">
+                            <i data-lucide="settings"></i>
+                            Settings
+                        </a>
+                        <a href="#" class="dropdown-item" data-action="bookmarks">
+                            <i data-lucide="bookmark"></i>
+                            Bookmarks
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" class="dropdown-item" data-action="logout" id="logoutBtn">
+                            <i data-lucide="log-out"></i>
+                            Logout
+                        </a>
+                    </div>
+                </div>
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                    <i data-lucide="moon"></i>
+                </button>
+                <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
+                    <i data-lucide="menu"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Layout -->
+    <main class="dashboard-layout active" id="dashboardLayout">
+        <!-- Left Sidebar - Context Panel -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3><i data-lucide="settings-2"></i> Context Settings</h3>
+                <button class="sidebar-toggle" id="sidebarToggle">
+                    <i data-lucide="chevron-left"></i>
+                </button>
+            </div>
+            
+            <div class="sidebar-content">
+                <!-- Welcome Banner -->
+                <div class="welcome-banner" id="welcomeBanner" style="display: none;">
+                    <h2>Welcome!</h2>
+                    <p id="welcomeText">Start learning</p>
+                    <span class="user-type-badge" id="userTypeBadge">
+                        <i data-lucide="user"></i>
+                        <span id="badgeText">Student</span>
+                    </span>
+                </div>
+                
+                <!-- Subject Selector -->
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <i data-lucide="book-open"></i>
+                        Subject
+                    </label>
+                    <select class="setting-select" id="subjectSelect">
+                        <option value="">Select Subject</option>
+                        <option value="math">Mathematics</option>
+                        <option value="physics">Physics</option>
+                        <option value="chemistry">Chemistry</option>
+                        <option value="biology">Biology</option>
+                        <option value="cs">Computer Science</option>
+                        <option value="english">English</option>
+                        <option value="history">History</option>
+                    </select>
+                </div>
+
+                <!-- Syllabus Upload -->
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <i data-lucide="file-text"></i>
+                        Upload Syllabus
+                    </label>
+                    <div class="file-upload" id="fileUpload">
+                        <i data-lucide="upload-cloud"></i>
+                        <span>Drop syllabus or click to upload</span>
+                        <input type="file" id="syllabusFile" accept=".pdf,.txt" hidden>
+                    </div>
+                </div>
+
+                <!-- Current Topic -->
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <i data-lucide="bookmark"></i>
+                        Current Topic
+                    </label>
+                    <div class="topic-tags" id="topicTags">
+                        <span class="topic-hint">Select a subject first</span>
+                    </div>
+                </div>
+
+                <!-- Learner Level -->
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <i data-lucide="user"></i>
+                        Your Level
+                    </label>
+                    <div class="level-selector">
+                        <button class="level-btn" data-level="beginner">
+                            <i data-lucide="sprout"></i>
+                            Beginner
+                        </button>
+                        <button class="level-btn active" data-level="intermediate">
+                            <i data-lucide="trending-up"></i>
+                            Intermediate
+                        </button>
+                        <button class="level-btn" data-level="advanced">
+                            <i data-lucide="rocket"></i>
+                            Advanced
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Learning Style -->
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <i data-lucide="eye"></i>
+                        Learning Style
+                    </label>
+                    <div class="style-selector">
+                        <button class="style-btn" data-style="visual">
+                            <i data-lucide="image"></i>
+                            Visual
+                        </button>
+                        <button class="style-btn active" data-style="textual">
+                            <i data-lucide="file-text"></i>
+                            Textual
+                        </button>
+                        <button class="style-btn" data-style="mixed">
+                            <i data-lucide="layout"></i>
+                            Mixed
+                        </button>
+                    </div>
+                </div>
+
+                <!-- AI Provider Selector -->
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <i data-lucide="server"></i>
+                        AI Provider
+                    </label>
+                    <div class="provider-selector">
+                        <button class="provider-btn active" data-provider="openai">
+                            <i data-lucide="brain"></i>
+                            OpenAI
+                        </button>
+                        <button class="provider-btn" data-provider="anthropic">
+                            <i data-lucide="sparkles"></i>
+                            Claude
+                        </button>
+                    </div>
+                </div>
+
+                <!-- API Key Settings -->
+                <div class="setting-group" id="openaiSettings">
+                    <label class="setting-label">
+                        <i data-lucide="key"></i>
+                        OpenRouter API Key
+                    </label>
+                    <div class="api-key-input">
+                        <input type="password" class="setting-input" id="apiKeyInput" placeholder="sk-or-...">
+                        <button class="api-key-toggle" id="apiKeyToggle" title="Show/Hide">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </div>
+                    <p class="api-hint">Get free API key from openrouter.ai</p>
+                    <button class="save-api-btn" id="saveApiKeyBtn">
+                        <i data-lucide="save"></i>
+                        Save API Key
+                    </button>
+                </div>
+
+                <!-- Claude API Key Settings -->
+                <div class="setting-group hidden" id="anthropicSettings">
+                    <label class="setting-label">
+                        <i data-lucide="key"></i>
+                        Anthropic Claude API Key
+                    </label>
+                    <div class="api-key-input">
+                        <input type="password" class="setting-input" id="claudeApiKeyInput" placeholder="sk-ant-...">
+                        <button class="api-key-toggle" id="claudeApiKeyToggle" title="Show/Hide">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </div>
+                    <p class="api-hint">Get free API key from console.anthropic.com</p>
+                    <button class="save-api-btn" id="saveClaudeApiKeyBtn">
+                        <i data-lucide="save"></i>
+                        Save API Key
+                    </button>
+                </div>
+
+                <button class="set-context-btn" id="setContextBtn">
+                    <i data-lucide="check-circle"></i>
+                    Set Context
+                </button>
+                
+                <!-- Logout Button -->
+                <button class="logout-btn" id="dashboardLogoutBtn">
+                    <i data-lucide="log-out"></i>
+                    Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Center - Chat Interface -->
+        <section class="chat-section">
+            <div class="chat-header">
+                <div class="chat-info">
+                    <h2><i data-lucide="message-square"></i> Ask Your Doubt</h2>
+                    <p id="contextDisplay">Set your context to get syllabus-aware answers</p>
+                </div>
+                <div class="chat-actions">
+                    <button class="action-btn" id="clearChatBtn" title="Clear Chat">
+                        <i data-lucide="trash-2"></i>
+                    </button>
+                    <button class="action-btn" id="exportChatBtn" title="Export Chat">
+                        <i data-lucide="download"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <!-- Welcome Message -->
+                <div class="message bot-message">
+                    <div class="message-avatar">
+                        <i data-lucide="bot"></i>
+                    </div>
+                    <div class="message-content">
+                        <p>👋 Hello! I'm <strong>EduSolve</strong>, your syllabus-aware AI doubt resolver.</p>
+                        <p>I'll help you understand concepts within your curriculum context, providing step-by-step explanations adapted to your learning level.</p>
+                        <div class="suggestion-box">
+                            <p>Try asking me something like:</p>
+                            <button class="suggestion-btn" data-question="What is the derivative of x^n?">"What is the derivative of x^n?"</button>
+                            <button class="suggestion-btn" data-question="Explain Newton's three laws">"Explain Newton's three laws"</button>
+                            <button class="suggestion-btn" data-question="What is photosynthesis?">"What is photosynthesis?"</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <div class="input-wrapper">
+                    <button class="attach-btn" id="attachBtn" title="Attach image">
+                        <i data-lucide="paperclip"></i>
+                    </button>
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Type your doubt here..." maxlength="500">
+                    <span class="char-count" id="charCount">0/500</span>
+                    <button class="send-btn" id="sendBtn">
+                        <i data-lucide="send"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Panel - Reasoning -->
+        <aside class="reasoning-panel" id="reasoningPanel">
+            <div class="reasoning-header">
+                <h3><i data-lucide="git-branch"></i> Step-by-Step Reasoning</h3>
+                <button class="panel-toggle" id="reasoningToggle">
+                    <i data-lucide="chevron-right"></i>
+                </button>
+            </div>
+            
+            <div class="reasoning-content" id="reasoningContent">
+                <div class="reasoning-empty">
+                    <i data-lucide="lightbulb"></i>
+                    <p>Ask a question to see the step-by-step reasoning here</p>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Mobile Navigation -->
+    <nav class="mobile-nav" id="mobileNav">
+        <button class="mobile-nav-btn active" data-page="home">
+            <i data-lucide="home"></i>
+            <span>Home</span>
+        </button>
+        <button class="mobile-nav-btn" id="mobileContextBtn">
+            <i data-lucide="settings-2"></i>
+            <span>Context</span>
+        </button>
+        <button class="mobile-nav-btn" id="mobileReasoningBtn">
+            <i data-lucide="git-branch"></i>
+            <span>Steps</span>
+        </button>
+    </nav>
+
+    <!-- Back to Top -->
+    <button class="back-to-top" id="backToTop">
+        <i data-lucide="arrow-up"></i>
+    </button>
+
+    <script src="app.js"></script>
+    <script src="auth-dashboard.js"></script>
+    <script>
+        // Dashboard-specific initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is logged in
+            const user = JSON.parse(localStorage.getItem('edusolve_user'));
+            const loginType = localStorage.getItem('edusolve_login_type');
+            
+            if (!user) {
+                // Not logged in, redirect to login
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Update UI with user info
+            updateUserUI(user, loginType);
+            
+            // Setup logout button
+            document.getElementById('dashboardLogoutBtn').addEventListener('click', function() {
+                logout();
+            });
+            
+            // Setup user menu
+            setupUserMenu();
+            
+            // Setup navigation
+            setupNavigation();
+            
+            // Initialize the app
+            if (typeof init === 'function') {
+                init();
+            }
+        });
+        
+        function updateUserUI(user, loginType) {
+            const displayName = user.name.split(' ')[0];
+            
+            // Update header
+            document.getElementById('userName').textContent = displayName;
+            document.getElementById('dropdownUserName').textContent = user.name;
+            document.getElementById('dropdownUserEmail').textContent = user.email;
+            
+            // Update welcome banner
+            const welcomeBanner = document.getElementById('welcomeBanner');
+            const welcomeText = document.getElementById('welcomeText');
+            const userTypeBadge = document.getElementById('userTypeBadge');
+            const badgeText = document.getElementById('badgeText');
+            
+            welcomeBanner.style.display = 'block';
+            welcomeText.textContent = `Ready to learn, ${displayName}!`;
+            
+            if (loginType === 'admin') {
+                userTypeBadge.innerHTML = '<i data-lucide="shield"></i><span>Admin</span>';
+                badgeText.textContent = 'Admin';
+                welcomeBanner.style.background = 'linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%)';
+            } else {
+                userTypeBadge.innerHTML = '<i data-lucide="user"></i><span>Student</span>';
+                badgeText.textContent = 'Student';
+            }
+            
+            lucide.createIcons();
+        }
+        
+        function setupUserMenu() {
+            const userMenuBtn = document.getElementById('userMenuBtn');
+            const userDropdown = document.getElementById('userDropdown');
+            
+            if (userMenuBtn) {
+                userMenuBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    userDropdown.classList.toggle('active');
+                });
+            }
+            
+            document.addEventListener('click', function() {
+                userDropdown.classList.remove('active');
+            });
+            
+            // Logout from dropdown
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    logout();
+                });
+            }
+        }
+        
+        function setupNavigation() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const mobileNavBtns = document.querySelectorAll('.mobile-nav-btn');
+            
+            navLinks.forEach(function(link) {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    var page = link.dataset.page;
+                    navigateTo(page);
+                    
+                    navLinks.forEach(function(l) { l.classList.remove('active'); });
+                    link.classList.add('active');
+                });
+            });
+            
+            mobileNavBtns.forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    var page = btn.dataset.page;
+                    if (page) {
+                        navigateTo(page);
+                        mobileNavBtns.forEach(function(b) { b.classList.remove('active'); });
+                        btn.classList.add('active');
+                    }
+                });
+            });
+        }
+        
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('edusolve_user');
+                localStorage.removeItem('edusolve_login_type');
+                localStorage.removeItem('edusolve_stats');
+                localStorage.removeItem('edusolve_bookmarks');
+                localStorage.removeItem('edusolve_chat');
+                localStorage.removeItem('edusolve_context');
+                window.location.href = 'login.html';
+            }
+        }
+        
+        // Override navigateTo to work with dashboard layout
+        var originalNavigateTo = navigateTo;
+        navigateTo = function(page) {
+            var howItWorksSection = document.getElementById('howItWorksSection');
+            var aboutSection = document.getElementById('aboutSection');
+            var dashboardLayout = document.getElementById('dashboardLayout');
+            
+            if (howItWorksSection) howItWorksSection.classList.remove('active');
+            if (aboutSection) aboutSection.classList.remove('active');
+            
+            if (page === 'how-it-works' || page === 'about') {
+                dashboardLayout.style.display = 'none';
+            } else {
+                dashboardLayout.style.display = 'grid';
+            }
+            
+            if (originalNavigateTo) {
+                originalNavigateTo(page);
+            }
+        };
+    </script>
+</body>
+</html>
